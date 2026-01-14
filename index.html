@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Powered Non-Invasive Diabetes & Cardiac Health Monitoring</title>
+  <meta name="description" content="A fingertip optical device using multi-wavelength PPG + AI to estimate HbA1c and provide cardiac insights—without needles." />
+  <style>
+    :root{
+      --bg:#070B18;
+      --card:rgba(255,255,255,0.06);
+      --card2:rgba(255,255,255,0.09);
+      --text:#EAF0FF;
+      --muted:rgba(234,240,255,0.72);
+      --line:rgba(255,255,255,0.14);
+      --brand:#6AA7FF;
+      --brand2:#7CFFB2;
+      --warn:#FFD36A;
+      --shadow:0 20px 60px rgba(0,0,0,0.35);
+      --radius:22px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(106,167,255,0.22), transparent 55%),
+                  radial-gradient(900px 500px at 85% 25%, rgba(124,255,178,0.14), transparent 55%),
+                  radial-gradient(900px 500px at 50% 90%, rgba(255,211,106,0.10), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.35;
+    }
+
+    a{color:inherit; text-decoration:none}
+
+    .container{max-width:1150px; margin:0 auto; padding:24px}
+
+    /* NAV */
+    .nav{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter: blur(14px);
+      background: rgba(7,11,24,0.55);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 24px; max-width:1150px; margin:0 auto;}
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight:800;
+      letter-spacing:0.2px;
+    }
+    .logo{
+      width:38px; height:38px; border-radius:12px;
+      background: linear-gradient(135deg, rgba(106,167,255,1), rgba(124,255,178,1));
+      box-shadow: 0 10px 30px rgba(106,167,255,0.25);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:-20px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.55), transparent 45%);
+      transform: rotate(18deg);
+    }
+
+    .nav-links{display:flex; gap:18px; align-items:center; color:var(--muted); font-weight:600; font-size:14px;}
+    .nav-links a{padding:8px 10px; border-radius:12px;}
+    .nav-links a:hover{background:rgba(255,255,255,0.06); color:var(--text)}
+
+    .cta-row{display:flex; gap:10px; align-items:center;}
+
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      gap:10px;
+      padding:10px 14px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,0.06);
+      color:var(--text);
+      font-weight:700;
+      cursor:pointer;
+      transition: transform .15s ease, background .15s ease;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,0.09)}
+
+    .btn-primary{
+      border:1px solid rgba(106,167,255,0.45);
+      background: linear-gradient(135deg, rgba(106,167,255,0.25), rgba(124,255,178,0.18));
+    }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      font-weight:700;
+      font-size:13px;
+    }
+
+    /* HERO */
+    .hero{padding:38px 0 10px}
+    .hero-grid{display:grid; grid-template-columns: 1.15fr 0.85fr; gap:22px; align-items:stretch;}
+
+    .hero h1{
+      margin:14px 0 12px;
+      font-size:44px;
+      line-height:1.05;
+      letter-spacing:-0.6px;
+    }
+
+    .sub{
+      color: var(--muted);
+      font-size:16px;
+      max-width: 52ch;
+    }
+
+    .hero-card{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.04));
+      border-radius: var(--radius);
+      padding:18px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .hero-card:before{
+      content:"";
+      position:absolute;
+      width:260px; height:260px;
+      border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, rgba(106,167,255,0.30), transparent 60%);
+      top:-120px; right:-120px;
+    }
+
+    .kpi-row{display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-top:16px;}
+    .kpi{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,0.05);
+      border-radius:18px;
+      padding:12px;
+    }
+    .kpi .num{font-size:18px; font-weight:900;}
+    .kpi .lab{font-size:12px; color:var(--muted); font-weight:700; margin-top:4px}
+
+    .device-mock{
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap:14px;
+    }
+
+    .mock-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+    .chip{
+      font-size:12px;
+      font-weight:800;
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid rgba(124,255,178,0.35);
+      background: rgba(124,255,178,0.10);
+      color: rgba(234,240,255,0.92);
+    }
+
+    .screen{
+      border-radius: 20px;
+      border:1px solid rgba(255,255,255,0.14);
+      background: rgba(7,11,24,0.55);
+      padding:14px;
+    }
+
+    .screen-title{display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:900;}
+    .meter{
+      margin-top:12px;
+      border-radius: 16px;
+      padding:14px;
+      border:1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+    }
+    .meter .value{font-size:34px; font-weight:1000; letter-spacing:-0.8px;}
+    .meter .hint{color:var(--muted); font-weight:700; font-size:12px; margin-top:4px}
+
+    .wave{
+      height:68px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.03);
+      margin-top:12px;
+      position:relative;
+      overflow:hidden;
+    }
+    .wave svg{position:absolute; inset:0; width:100%; height:100%;}
+
+    /* SECTIONS */
+    section{padding:26px 0}
+    .section-head{display:flex; align-items:flex-end; justify-content:space-between; gap:14px; margin-bottom:14px}
+    .section-head h2{margin:0; font-size:22px; letter-spacing:-0.3px}
+    .section-head p{margin:0; color:var(--muted); font-weight:650; max-width:70ch; font-size:14px}
+
+    .grid-3{display:grid; grid-template-columns: repeat(3, 1fr); gap:14px}
+    .grid-2{display:grid; grid-template-columns: repeat(2, 1fr); gap:14px}
+
+    .card{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,0.05);
+      border-radius: var(--radius);
+      padding:16px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+    }
+
+    .card h3{margin:0 0 6px; font-size:16px}
+    .card p{margin:0; color:var(--muted); font-size:13.5px; font-weight:600}
+
+    .tag{
+      display:inline-flex;
+      font-size:11px;
+      font-weight:900;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(106,167,255,0.30);
+      background: rgba(106,167,255,0.10);
+      color: rgba(234,240,255,0.92);
+      margin-bottom:10px;
+    }
+
+    .pricing{display:grid; grid-template-columns: repeat(3, 1fr); gap:14px;}
+    .price-card{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      padding:18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.04));
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .price-card.featured{
+      border:1px solid rgba(106,167,255,0.55);
+      background: linear-gradient(180deg, rgba(106,167,255,0.16), rgba(124,255,178,0.10));
+      transform: translateY(-2px);
+    }
+    .price-title{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+    .price-title h3{margin:0; font-size:16px}
+    .price{margin:10px 0 12px; font-size:26px; font-weight:1000; letter-spacing:-0.6px}
+    .price small{font-size:12px; color:var(--muted); font-weight:800}
+
+    ul{margin:0; padding-left:18px; color:var(--muted); font-weight:650; font-size:13.5px; line-height:1.55}
+
+    .footer{
+      padding:26px 0 40px;
+      color: var(--muted);
+      font-weight:650;
+      border-top: 1px solid var(--line);
+      margin-top: 18px;
+    }
+
+    .contact{
+      display:grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap:14px;
+      align-items:stretch;
+    }
+
+    .input{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      outline:none;
+      font-weight:650;
+    }
+
+    .muted{color:var(--muted)}
+
+    .badge-warn{
+      border:1px solid rgba(255,211,106,0.45);
+      background: rgba(255,211,106,0.10);
+      color: rgba(255,240,210,0.95);
+    }
+
+    @media (max-width: 980px){
+      .hero-grid{grid-template-columns:1fr;}
+      .kpi-row{grid-template-columns:1fr;}
+      .grid-3{grid-template-columns:1fr;}
+      .grid-2{grid-template-columns:1fr;}
+      .pricing{grid-template-columns:1fr;}
+      .contact{grid-template-columns:1fr;}
+      .hero h1{font-size:36px}
+      .nav-links{display:none}
+    }
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <div class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div style="font-size:14px; opacity:.9; font-weight:900;">CoENSTds</div>
+          <div style="font-size:12px; color:var(--muted); font-weight:800; margin-top:1px;">AI • PPG • Preventive Health</div>
+        </div>
+      </div>
+
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#pricing">Plans</a>
+        <a href="#partners">Partners</a>
+        <a href="#contact">Contact</a>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn" href="#contact">Book a Demo</a>
+        <a class="btn btn-primary" href="#pricing">View Plans</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="pill">⚡ Needle-free • Fingertip • Under 3 minutes</div>
+          <h1>AI‑Powered Non‑Invasive Diabetes & Cardiac Health Monitoring</h1>
+          <p class="sub">
+            A compact fingertip device that uses <b>multi‑wavelength PPG</b> and an <b>optical + AI hybrid model</b>
+            to estimate <b>HbA1c</b> and deliver cardiac insights—without needles or test strips.
+          </p>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+            <a class="btn btn-primary" href="#contact">Request a Demo</a>
+            <a class="btn" href="#features">Explore Features</a>
+            <span class="pill badge-warn">💡 Save ₹300–₹500 per HbA1c test*</span>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi">
+              <div class="num">Multi‑wavelength PPG</div>
+              <div class="lab"></div>
+            </div>
+            <div class="kpi">
+              <div class="num">AI interpretation & insights</div>
+              <div class="lab"></div>
+            </div>
+            <div class="kpi">
+              <div class="num">Cloud sync + trend analytics</div>
+              <div class="lab"></div>
+            </div>
+          </div>
+
+          <p style="margin-top:12px; color:var(--muted); font-size:12.5px; font-weight:650;">
+            *Cost savings estimate based on typical lab HbA1c test pricing. This device provides an <b>HbA1c estimate</b> and is designed for screening/trend monitoring.
+          </p>
+        </div>
+
+        <div class="hero-card">
+          <div class="device-mock">
+            <div class="mock-top">
+              <div>
+                <div style="font-weight:1000; font-size:14px;">Live Measurement</div>
+                <div style="color:var(--muted); font-weight:700; font-size:12px; margin-top:2px;">PPG waveform + confidence</div>
+              </div>
+              <div class="chip">Prototype Ready</div>
+            </div>
+
+            <div class="screen">
+              <div class="screen-title">
+                <span>HbA1c Estimate</span>
+                <span class="pill" style="padding:6px 10px; font-size:12px;">Confidence: High</span>
+              </div>
+
+              <div class="meter">
+                <div class="value">6.8<span style="font-size:16px; opacity:.9;">%</span></div>
+                <div class="hint">Computed from multi‑trial optical features </div>
+              </div>
+
+              <div class="wave" aria-label="PPG waveform preview">
+                <svg viewBox="0 0 1000 120" preserveAspectRatio="none">
+                  <path d="M0,70 C50,55 70,95 110,70 C150,45 170,100 220,72 C260,48 280,98 330,72 C370,45 395,105 440,74 C490,44 515,102 560,75 C600,50 625,96 670,75 C710,52 740,95 780,74 C820,50 845,95 890,74 C930,50 960,90 1000,72" fill="none" stroke="rgba(106,167,255,0.95)" stroke-width="4" />
+                  <path d="M0,82 C60,70 80,100 120,82 C160,62 180,105 230,85 C270,65 295,102 340,86 C380,66 405,110 450,88 C500,65 525,108 570,90 C610,70 640,102 680,90 C720,70 750,102 790,90 C830,70 860,100 900,90 C940,70 970,98 1000,90" fill="none" stroke="rgba(124,255,178,0.75)" stroke-width="3" />
+                </svg>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
+                <div class="card" style="padding:12px; box-shadow:none;">
+                  <div class="tag">Cardiac</div>
+                  <div style="font-weight:900;">HRV Insights</div>
+                  <div class="muted" style="font-size:12.5px; font-weight:650; margin-top:4px;">Time + frequency metrics</div>
+                </div>
+                <div class="card" style="padding:12px; box-shadow:none;">
+                  <div class="tag">AI</div>
+                  <div style="font-weight:900;">Trend Interpretation</div>
+                  <div class="muted" style="font-size:12.5px; font-weight:650; margin-top:4px;">Explainable summaries</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <span class="pill">🔒 Secure data</span>
+              <span class="pill">📶 BLE connectivity</span>
+              <span class="pill">🛰️ OTA ready</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURES -->
+    <section id="features">
+      <div class="section-head">
+        <div>
+          <h2>Core Capabilities</h2>
+          <p>Built as a full-stack health platform: embedded sensing + signal quality + optical modeling + AI + connected workflows.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="tag">Diabetes</div>
+          <h3>Needle‑Free HbA1c Estimation</h3>
+          <p>Fast screening/trend estimate with confidence indicators. Designed to reduce frequent lab dependency and improve access.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Non‑Invasive</div>
+          <h3>Multi‑Wavelength PPG </h3>
+          <p>Optical sensing captures fingertip blood flow dynamics using only light—no strips or blood draw.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Reliability</div>
+          <h3>Signal Quality + Multi‑Trial Validation</h3>
+          <p>Motion/noise filtering, trial clustering, and consistency checks ensure results are reported only when signals are stable.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Hybrid AI</div>
+          <h3>Optical + ML Correction</h3>
+          <p>Hybrid modeling roadmap to compensate for skin tone, perfusion variation, and environmental noise using large-scale datasets.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Cardiac</div>
+          <h3>HRV & Cardiometabolic Insights</h3>
+          <p>Extracts heart rate and HRV metrics from the same waveform for stress/autonomic indicators and longitudinal tracking.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Cloud + IoT</div>
+          <h3>Profiles, Storage & OTA</h3>
+          <p>Multi-profile (family) accounts, secure cloud history, clinician workflows, and fleet-ready OTA updates for scale.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section id="roadmap">
+      <div class="section-head">
+        <div>
+          <h2>Roadmap: Prototype → Market‑Ready</h2>
+          <p>Clear execution path across backend, data collection, AI modeling, and clinical validation.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="tag">Now</div>
+          <h3>Prototype + Companion App</h3>
+          <p>Working multi‑LED PPG device, BLE streaming, live waveform, HbA1c estimation, HRV analytics, and export pipeline.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Next</div>
+          <h3>Backend + Multi‑Profile + Clinician Tools</h3>
+          <p>User authentication, cloud storage, family profiles, clinician dashboard, and POS/kiosk workflows for B2B pilots.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Scale</div>
+          <h3>Large‑Scale Paired Data Collection</h3>
+          <p>PPG + lab HbA1c paired datasets across diverse populations to improve accuracy, robustness, and fairness.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Validate</div>
+          <h3>Clinical Validation + Regulatory Readiness</h3>
+          <p>ISO-aligned QMS, pivotal studies, and licensing strategy to support regulated deployment and enterprise adoption.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing">
+      <div class="section-head">
+        <div>
+          <h2>Plans</h2>
+          <p>Hardware-led adoption with SaaS tiers for consumers, families, and clinical enterprises.</p>
+        </div>
+      </div>
+
+      <div class="pricing">
+        <div class="price-card">
+          <div class="price-title">
+            <h3>Basic</h3>
+            <span class="pill">D2C</span>
+          </div>
+          <div class="price">Free <small>with device</small></div>
+          <ul>
+            <li>Core HbA1c estimate + confidence</li>
+            <li>Live PPG waveform view</li>
+            <li>Basic history / export</li>
+          </ul>
+          <div style="margin-top:14px;">
+            <a class="btn" href="#contact">Get Started</a>
+          </div>
+        </div>
+
+        <div class="price-card featured">
+          <div class="price-title">
+            <h3>Pro</h3>
+            <span class="pill">D2C+</span>
+          </div>
+          <div class="price">Subscription <small>monthly / yearly</small></div>
+          <ul>
+            <li>Multi‑profile (family) accounts</li>
+            <li>Cloud sync + trend analytics</li>
+            <li>AI interpretation & insights</li>
+            <li>OTA firmware updates</li>
+          </ul>
+          <div style="margin-top:14px;">
+            <a class="btn btn-primary" href="#contact">Request Pro Access</a>
+          </div>
+        </div>
+
+        <div class="price-card">
+          <div class="price-title">
+            <h3>Enterprise</h3>
+            <span class="pill">B2B</span>
+          </div>
+          <div class="price">Custom <small>annual / per‑test</small></div>
+          <ul>
+            <li>Clinician dashboard + patient mgmt</li>
+            <li>POS/kiosk workflows + reporting</li>
+            <li>Fleet monitoring + secure OTA</li>
+            <li>Optional SLA support & maintenance</li>
+          </ul>
+          <div style="margin-top:14px;">
+            <a class="btn" href="#contact">Contact Sales</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARTNERS -->
+    <section id="partners">
+      <div class="section-head">
+        <div>
+          <h2>Looking For Partners</h2>
+          <p>Accelerate validation and deployment through pilots, clinical sites, and strategic collaborations.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="tag">Clinical</div>
+          <h3>Pilot Clinics & Hospitals</h3>
+          <p>Paired HbA1c testing, real-world workflow feedback, and validation across patient cohorts.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Retail Health</div>
+          <h3>Pharmacies & Diagnostics</h3>
+          <p>POS/kiosk deployments for fast screening, report printing, and per-test monetization.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Investors</div>
+          <h3>Seed / Strategic Investment</h3>
+          <p>Funding for data collection, AI modeling, backend platform, and regulatory validation milestones.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <div class="section-head">
+        <div>
+          <h2>Contact</h2>
+          <p>Share details to request a demo, partnership call, or pilot proposal.</p>
+        </div>
+      </div>
+
+      <div class="contact">
+        <div class="card">
+          <div class="tag">Get in touch</div>
+          <h3>Request a demo / pilot ( this form is under development so kindly use the contact details below)</h3>
+          <p class="muted">Replace the placeholders below with your real contact details.</p>
+          <div style="display:grid; gap:10px; margin-top:12px;">
+            <input class="input" placeholder="Name (e.g., Your Name)" />
+            <input class="input" placeholder="Email (e.g., hello@yourdomain.com)" />
+            <input class="input" placeholder="Phone / WhatsApp" />
+            <input class="input" placeholder="Company / Clinic (optional)" />
+          </div>
+          <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="alert('This is a static demo page. Connect a real form endpoint to collect leads.')">Submit</button>
+            <a class="btn" href="#pricing">View Plans</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tag"> Contact Details</div>
+          <h3>Founder / Team</h3>
+           <p>
+            <b>Name:</b>  Prof.  Sukanta Kumar Tripathy <br />
+            <b>Email:</b> skt.phy@buodisha.edu.in<br />
+            <b>Phone:</b> +91 9439521141<br />
+            <!--b>Location:</b> India<br /-->
+            
+          </p>
+          
+          <p>
+            <b>Name:</b> Ganesh Chandra Khadanga<br />
+            <b>Email:</b> khadanganesh@gmail.com<br />
+            <b>Phone:</b> +91 9337013942<br />
+            
+          </p>
+          <div style="margin-top:14px;" class="pill">📍 Center of Excellence in Nano Science and Technology for Development of Sensors,
+Berhampur University, Odisha, India, 760007</div>
+          <!--div style="margin-top:10px;" class="pill">🔗 Add QR code to this section</div-->
+        </div>
+      </div>
+
+      <div class="footer">
+        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div>
+            <b>Disclaimer:</b> The system provides <b>screening/trend estimates</b> and confidence indicators. Not intended to replace laboratory diagnosis.
+          </div>
+          <div>© <span id="year"></span> CoENSTds</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
